@@ -1,0 +1,26 @@
+Desde 2011, o Banco Central do Brasil (BCB) publica mensalmente, no Sistema Gerenciador de Séries Temporais (SGS), indicadores padronizados de inadimplência da carteira de crédito (percentual de operações com atraso superior a 90 dias) e de volume de crédito do Sistema Financeiro Nacional (SFN), desagregados por tipo de tomador (pessoa física, PF, e pessoa jurídica, PJ) e por segmento (recursos livres e direcionados). A literatura empírica brasileira sobre risco de crédito discute com frequência os determinantes macroeconômicos da inadimplência (câmbio, spread, produto, desemprego). A relação inversa, isto é, em que medida o nível de inadimplência observado se associa ao volume de crédito ofertado pelo sistema, é igualmente relevante do ponto de vista de estabilidade financeira e de política de crédito, e pode ser explorada com uma série mensal razoavelmente longa.
+
+Do ponto de vista social, crédito e inadimplência afetam o acesso de famílias e empresas a financiamento, o custo do crédito (spread) e a formulação de políticas públicas de renegociação de dívidas, como o programa Desenrola. Do ponto de vista estatístico, os dados são públicos, oficiais e cobrem um período longo e contínuo, o que permite o ajuste e a validação fora da amostra de um Modelo Linear Generalizado (MLG). A resposta de interesse, o volume mensal de concessões, é contínua, estritamente positiva e assimétrica à direita, padrão típico de agregados monetários, que motiva a família Gama em vez da regressão linear clássica \citep{mccullagh1989, paula2004}.
+
+\textbf{Pergunta de pesquisa.} Em que medida a taxa de inadimplência da carteira de crédito (total e desagregada por pessoa física/jurídica) está associada ao volume de crédito do SFN?
+
+\textbf{Objetivo geral.} Modelar o volume mensal de concessões de crédito total do SFN em função das taxas de inadimplência, por meio de um MLG.
+
+\textbf{Objetivos específicos.}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Realizar análise exploratória das séries de inadimplência e de volume de crédito (2011--2026);
+\item
+  Ajustar um MLG da família Gama, com ligação log, para as concessões de crédito;
+\item
+  Comparar especificações com inadimplência agregada versus desagregada por PF/PJ;
+\item
+  Diagnosticar o modelo ajustado (resíduos, dispersão, autocorrelação residual, influência e alavancagem);
+\item
+  Avaliar a capacidade preditiva fora da amostra (RMSE e MAE em janela de validação temporal).
+\end{enumerate}
+
+\textbf{Revisão da literatura.} A literatura brasileira sobre inadimplência de crédito investiga em geral seus determinantes macroeconômicos (spread bancário, câmbio, produto e desemprego), sem necessariamente tratar o volume de crédito como resposta em função da inadimplência. \citet{linardi2008} avaliam os determinantes macroeconômicos da inadimplência bancária no Brasil, e \citet{oreiro2006} discutem os determinantes do spread bancário, variável estreitamente ligada tanto à inadimplência quanto ao volume de crédito ofertado. Do ponto de vista metodológico, o trabalho segue a formulação de MLG de \citet{mccullagh1989}, \citet{dobson2018}, \citet{dunn2018} e \citet{paula2004}; a seleção de modelos por AIC \citep{akaike1974} e BIC \citep{schwarz1978} e a avaliação preditiva seguem \citet{james2013} e \citet{hastie2009}; a validação cruzada em séries temporais segue \citet{bergmeir2012}; e o teste de raiz unitária é o de \citet{dickey1979}.

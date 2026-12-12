@@ -1,0 +1,269 @@
+\subsection{Análise exploratória}
+
+\begin{table}[H]
+\centering
+\vspace{0.3cm}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Variável} & \textbf{Média} & \textbf{DP} & \textbf{Mín.} & \textbf{Máx.} & \textbf{CV (\%)} & \textbf{Assim.} \\
+\hline
+Concessões (R\$ mi) & 377.743 & 150.411 & 203.722 & 804.310 & 39,8 & 0,90 \\
+\hline
+Saldo (R\$ mi) & 3.906.783 & 1.512.187 & 1.759.678 & 7.353.727 & 38,7 & 0,77 \\
+\hline
+Inadimp. total (\%) & 3,29 & 0,51 & 2,16 & 4,75 & 15,4 & 0,12 \\
+\hline
+Inadimp. PJ (\%) & 2,40 & 0,59 & 1,24 & 4,06 & 24,4 & 0,25 \\
+\hline
+Inadimp. livres PF (\%) & 5,77 & 0,80 & 4,09 & 7,56 & 13,9 & \ensuremath{-}0,02 \\
+\hline
+Inadimp. livres PJ (\%) & 13,72 & 1,81 & 9,44 & 18,10 & 13,2 & \ensuremath{-}0,15 \\
+\hline
+\end{tabular}}
+\caption{Estatísticas descritivas (184 observações mensais, mar/2011 a jun/2026).}
+\label{tab:3}
+\end{table}
+
+DP = desvio-padrão; CV = coeficiente de variação; Assim. = assimetria.
+
+As concessões e o saldo são os únicos com assimetria positiva marcada e CV próximo de 40\%. As taxas de inadimplência são aproximadamente simétricas.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{imagens/series.png}
+    \caption{Concessões (Y), saldo da carteira (X5) e taxas de inadimplência, 2011--2026.}
+    \label{fig:1}
+\end{figure}
+
+As concessões e o saldo têm tendência de alta, mais acentuada a partir de 2020. As taxas de inadimplência oscilam em torno de patamares estáveis, com queda em 2020--2021 e recuperação depois.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{imagens/distribuicao_y.png}
+    \caption{Distribuição de Y em nível (esq.) e em log (dir.).}
+    \label{fig:2}
+\end{figure}
+
+Y é positiva e assimétrica à direita (assimetria 0,90). O logaritmo reduz a assimetria para 0,55, mas não normaliza a distribuição: o teste de Shapiro-Wilk rejeita a normalidade tanto em nível (W = 0,856) quanto em log (W = 0,903), com p \textless{} 0,0001 nos dois casos. O histograma de log(Y) é bimodal, o que reflete a mudança de patamar da série ao longo do período. Não há outliers pelo critério do IQR (0 meses fora de {[}\ensuremath{-}105.594; 879.892{]}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{imagens/decomposicao.png}
+    \caption{Decomposição sazonal aditiva de log(Y).}
+    \label{fig:3}
+\end{figure}
+
+A componente sazonal é regular e repete o mesmo desenho a cada ano, com pico em dezembro e queda em janeiro e fevereiro. A tendência cresce de forma acentuada depois de 2020.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{imagens/correlacoes.png}
+    \caption{Correlações de Pearson (esq.) e de Spearman (dir.).}
+    \label{fig:4}
+\end{figure}
+
+As correlações simples entre Y e cada taxa de inadimplência são fracas (Pearson: total 0,17; PJ \ensuremath{-}0,02; livres PF 0,10; livres PJ \ensuremath{-}0,14), enquanto Y e o saldo da carteira têm correlação de 0,97, porque compartilham a mesma tendência de longo prazo. Entre as preditoras há correlações altas (inadimplência total com livres PF, 0,86, e com PJ, 0,79), e por isso a especificação desagregada (M2) não inclui a taxa total. Dentro do M2, as maiores correlações entre preditoras são 0,59 (PJ × livres PJ), 0,44 (PJ × livres PF) e 0,40 (livres PF × livres PJ).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{imagens/defasagens.png}
+    \caption{Correlação de Y com cada preditora defasada de 0 a 6 meses.}
+    \label{fig:5}
+\end{figure}
+
+A inadimplência de recursos livres PJ é a única cuja correlação com Y se fortalece com a defasagem: de \ensuremath{-}0,136 (mesmo mês) a \ensuremath{-}0,330 (6 meses antes). Isso motivou o modelo M4. A escolha dessa defasagem foi feita sobre a amostra completa de 184 meses, inclusive os meses do holdout (ver Seção 4.4).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{imagens/acf_pacf.png}
+    \caption{ACF e PACF de log(Y).}
+    \label{fig:6}
+\end{figure}
+
+A ACF de log(Y) decai muito devagar e a PACF tem pico no lag 1, assinatura de série com tendência. O teste de Dickey-Fuller aumentado \textbf{não rejeita a raiz unitária} nem para Y em nível (estatística 1,132; p = 0,9955) nem para log(Y) (estatística 0,386; p = 0,981), com valores críticos de \ensuremath{-}3,470 (1\%), \ensuremath{-}2,879 (5\%) e \ensuremath{-}2,576 (10\%). As séries são não estacionárias, o que exige controlar a tendência na modelagem.
+
+\textbf{Implicações para o modelo.} (i) A família Gama com ligação log é adequada para uma resposta positiva e assimétrica com CV aproximadamente constante; (ii) a tendência precisa entrar no preditor; (iii) correlações simples fracas não indicam ausência de efeito, pois a tendência comum mascara a relação, o que pede regressão multivariada; (iv) a defasagem de livres PJ é candidata a análise de sensibilidade.
+
+\subsection{Seleção de modelos (conjunto de treino)}
+
+\begin{table}[H]
+\centering
+\vspace{0.3cm}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Modelo} & \textbf{n} & \textbf{Parâmetros} & \textbf{AIC} & \textbf{BIC} & \textbf{Log-verossimilhança} \\
+\hline
+M2 (Gama, desagregada) & 154 & 17 & \textbf{3.519,2} & \textbf{3.570,8} & \ensuremath{-}1.742,6 \\
+\hline
+M4 (Gama, defasagem 6) & 154 & 15 & 3.558,8 & 3.604,4 & \ensuremath{-}1.764,4 \\
+\hline
+M1 (Gama, agregada) & 154 & 15 & 3.585,2 & 3.630,8 & \ensuremath{-}1.777,6 \\
+\hline
+\end{tabular}}
+\caption{AIC e BIC dos modelos Gama, reajustados na mesma amostra de 154 meses.}
+\label{tab:4}
+\end{table}
+
+O M2 tem AIC 66 pontos menor que o M1. O AIC do M3 não aparece porque não é comparável (Seção 2.5).
+
+\begin{table}[H]
+\centering
+\vspace{0.3cm}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Dobra} & \textbf{M1 (Gama, agregada)} & \textbf{M2 (Gama, desagregada)} & \textbf{M3 (Normal sobre log)} \\
+\hline
+0 & 13.978 & 28.426 & 13.974 \\
+\hline
+1 & 138.410 & 130.150 & 138.212 \\
+\hline
+2 & 50.815 & 12.165 & 50.829 \\
+\hline
+3 & 70.702 & 50.456 & 70.139 \\
+\hline
+4 & 107.076 & 66.610 & 109.637 \\
+\hline
+\textbf{Média} & 76.196 & \textbf{57.561} & 76.558 \\
+\hline
+\end{tabular}}
+\caption{RMSE (R\$ milhões) por dobra da validação cruzada temporal.}
+\label{tab:5}
+\end{table}
+
+O M2 tem o menor RMSE médio (cerca de 24\% abaixo do M1) e vence em 4 das 5 dobras; só perde na dobra 0, a que tem menos dados de treino (30 meses). A média é dominada pela dobra 1, onde os três modelos erram muito (R\$ 130 a 138 bilhões). O M4 não entrou na validação cruzada. O critério de seleção por validação cruzada indica, portanto, o \textbf{M2}, e ele é o modelo diagnosticado a seguir.
+
+\subsection{Estimativas do modelo M2}
+
+\begin{table}[H]
+\centering
+\vspace{0.3cm}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Termo} & \textbf{$\hat\beta$} & \textbf{Erro-padrão} & \textbf{p-valor} & \textbf{Efeito na média de Y (\%)} & \textbf{IC 95\% do efeito (\%)} \\
+\hline
+Dezembro & 0,2208 & 0,0252 & \textless{} 0,0001 & +24,7 & +18,7 a +31,0 \\
+\hline
+Tendência (t, por mês) & 0,0024 & 0,0005 & \textless{} 0,0001 & +0,2 & +0,1 a +0,4 \\
+\hline
+Inadimplência PJ (p.p.) & \ensuremath{-}0,1054 & 0,0115 & \textless{} 0,0001 & \ensuremath{-}10,0 & \ensuremath{-}12,0 a \ensuremath{-}7,9 \\
+\hline
+Inadimplência livres PF (p.p.) & 0,0478 & 0,0125 & 0,0001 & +4,9 & +2,3 a +7,5 \\
+\hline
+Inadimplência livres PJ (p.p.) & \ensuremath{-}0,0127 & 0,0043 & 0,0031 & \ensuremath{-}1,3 & \ensuremath{-}2,1 a \ensuremath{-}0,4 \\
+\hline
+Saldo da carteira (R\$ 1 tri) & 0,1512 & 0,0209 & \textless{} 0,0001 & +16,3 & +11,7 a +21,2 \\
+\hline
+\end{tabular}}
+\caption{Coeficientes principais do M2 (Gama, ligação log; n = 160). O efeito é \(100\,(\exp(\hat\beta)-1)\), em \% sobre a média de concessões, com as demais variáveis fixas.}
+\label{tab:6}
+\end{table}
+
+Os efeitos de cada mês em relação a janeiro estão no Apêndice B. Interpretação:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Inadimplência PJ:} cada ponto percentual a mais está associado a uma redução de cerca de \textbf{10\%} nas concessões médias (IC 95\%: \ensuremath{-}12,0\% a \ensuremath{-}7,9\%), o efeito mais forte e mais preciso entre as taxas.
+\item
+  \textbf{Livres PF} (+4,9\% por p.p.) e \textbf{livres PJ} (\ensuremath{-}1,3\% por p.p.) têm efeitos pequenos e de sinais opostos.
+\item
+  \textbf{Sazonalidade:} dezembro tem em média 24,7\% mais concessões que janeiro (IC 95\%: +18,7\% a +31,0\%); fevereiro é o único mês abaixo de janeiro (\ensuremath{-}4,9\%).
+\item
+  \textbf{Tendência:} +0,24\% ao mês (cerca de 2,9\% ao ano), mantidas as demais variáveis.
+\item
+  \textbf{Saldo da carteira:} +16,3\% nas concessões por R\$ 1 trilhão adicional de saldo.
+\end{itemize}
+
+A dispersão estimada é \(\hat\phi = 0{,}004\), o que corresponde a um erro relativo típico de cerca de 6\% (\(\sqrt{0{,}004}\approx 0{,}063\)).
+
+Estes erros-padrão e intervalos supõem erros independentes, e a Seção 3.4 mostra que essa hipótese não vale por completo. Os p-valores e IC acima devem ser lidos como \textbf{otimistas}.
+
+\subsection{Diagnóstico do modelo M2}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{imagens/diagnostico_m2.png}
+    \caption{Diagnóstico de resíduos do M2: resíduos de deviance × ajustados, QQ-plot, ACF e resíduos ao longo do tempo.}
+    \label{fig:7}
+\end{figure}
+
+\begin{itemize}
+\tightlist
+\item
+  Os resíduos de deviance não mostram padrão contra os valores ajustados, e o QQ-plot fica próximo da reta, com apenas as pontas se afastando.
+\item
+  A \textbf{ACF} não tem mais picos nos lags 12 e 24 (a sazonalidade anual foi resolvida), mas mostra \textbf{autocorrelação de curto prazo}: cerca de 0,5 nos lags 1 a 3, fora da faixa de confiança. Os resíduos sobem e descem em ondas lentas (painel inferior direito).
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{imagens/influencia_m2.png}
+    \caption{Alavancagem (esq.) e distância de Cook (dir.) do M2.}
+    \label{fig:8}
+\end{figure}
+
+Nenhuma observação passa do limite de alavancagem (\(2p/n\) = 0,212; o máximo é cerca de 0,15). \textbf{Nove meses} passam do limite da distância de Cook (\(4/n\) = 0,025): janeiro de 2016, outubro e dezembro de 2019, janeiro, março e maio de 2020, janeiro de 2021, novembro de 2023 e janeiro de 2024. Quatro são janeiros (a categoria de referência das dummies de mês), e três são de 2020, o início da pandemia. As maiores distâncias (acima de 0,05) são de 2020--2021.
+
+\subsection{Avaliação preditiva fora da amostra}
+
+\begin{table}[H]
+\centering
+\vspace{0.3cm}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Modelo} & \textbf{RMSE treino} & \textbf{RMSE teste} & \textbf{MAE teste} & \textbf{Erro \% médio abs.} & \textbf{Gap (teste \ensuremath{-} treino)} \\
+\hline
+M1 (Gama, agregada) & 23.927 & \textbf{27.289} & 23.047 & \textbf{3,50} & 3.362 \\
+\hline
+M2 (Gama, desagregada) & 20.915 & 28.799 & 25.084 & 3,86 & 7.884 \\
+\hline
+M3 (Normal sobre log) & 23.899 & 27.592 & \textbf{22.982} & \textbf{3,50} & 3.693 \\
+\hline
+M4 (Gama, defasagem 6) & 22.216 & 32.853 & 27.529 & 4,14 & 10.637 \\
+\hline
+\end{tabular}}
+\caption{Desempenho no holdout (jul/2024 a jun/2026, 24 meses) e no treino. RMSE e MAE em R\$ milhões.}
+\label{tab:7}
+\end{table}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{M1 e M3 empatam} como melhores previsores: o RMSE do M1 é 1,1\% menor, o MAE do M3 é um pouco menor, e o erro percentual médio é o mesmo (3,5\%).
+\item
+  O \textbf{M2}, que tem o melhor ajuste no treino (RMSE 20.915), é pior que M1 e M3 fora da amostra, e o seu gap entre treino e teste (7.884) é mais que o dobro do de M1 (3.362) e de M3 (3.693).
+\item
+  O \textbf{M4} é o pior no holdout (RMSE 32.853) e tem o maior gap (10.637).
+\end{itemize}
+
+\subsection{Sensibilidade: efeito da sazonalidade mensal}
+
+Na primeira rodada, os modelos não tinham dummies de mês. A ACF dos resíduos mostrou então picos de cerca de 0,46 no lag 12 e 0,39 no lag 24, e os meses mais influentes eram dezembro, janeiro e fevereiro, o que indicava sazonalidade não modelada. A inclusão de \texttt{C(mes)} (ou a variável \texttt{SAZ} vazia no notebook, para reproduzir a versão sem sazonalidade) mudou os resultados assim:
+
+\begin{table}[H]
+\centering
+\vspace{0.3cm}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Modelo} & \textbf{RMSE médio na validação cruzada: sem} & \textbf{com} & \textbf{RMSE no holdout: sem} & \textbf{com} & \textbf{Redução no holdout} \\
+\hline
+M1 & 86.369 & 76.196 & 38.881 & 27.289 & 29,8\% \\
+\hline
+M2 & 79.604 & 57.561 & 43.620 & 28.799 & 34,0\% \\
+\hline
+M3 & 86.948 & 76.558 & 38.848 & 27.592 & 29,0\% \\
+\hline
+M4 & --- & --- & 45.031 & 32.853 & 27,0\% \\
+\hline
+\end{tabular}}
+\caption{RMSE (R\$ milhões) sem e com dummies de mês.}
+\label{tab:8}
+\end{table}
+
+A sazonalidade mensal é o ajuste que mais reduziu o erro preditivo: cerca de 30\% no RMSE de teste, e o erro percentual médio do M1 foi de 4,7\% para 3,5\%. Os picos da ACF nos lags 12 e 24 desapareceram. Sem sazonalidade o ranking no holdout era o mesmo (M1 \ensuremath{\approx} M3 \textless{} M2 \textless{} M4).

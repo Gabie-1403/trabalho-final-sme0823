@@ -1,0 +1,38 @@
+\subsection{Interpretação dos efeitos}
+
+O principal resultado substantivo é a associação \textbf{negativa e relativamente forte entre inadimplência de pessoas jurídicas e concessões de crédito}: cerca de \ensuremath{-}10\% nas concessões médias por ponto percentual de inadimplência PJ, mantidos a tendência, a sazonalidade, as demais taxas e o saldo. Esse sinal é coerente com a ideia de que bancos restringem a oferta de crédito novo quando a carteira empresarial se deteriora, a hipótese que motivou a pergunta de pesquisa. Os efeitos das taxas de recursos livres são pequenos (+4,9\% e \ensuremath{-}1,3\% por ponto percentual) e de sinais opostos. O sinal positivo da inadimplência de livres PF é, em princípio, contraintuitivo; uma explicação possível, que \textbf{não foi testada aqui}, é a colinearidade entre as taxas (Figura~\ref{fig:4}), que torna os coeficientes individuais menos estáveis, e por isso esses dois coeficientes devem ser lidos com cautela.
+
+Dois cuidados de interpretação. Primeiro, os coeficientes descrevem \textbf{associações condicionais, não causalidade}: a causalidade pode operar nos dois sentidos (a oferta de crédito também afeta a inadimplência futura) e choques comuns, como o ciclo econômico, podem mover as duas séries. Segundo, o saldo da carteira é o estoque acumulado dos fluxos de concessão, de modo que mantê-lo como covariável tem uma relação mecânica com a resposta; os efeitos da inadimplência devem ser lidos como condicionais ao saldo. A sazonalidade (dezembro com cerca de 25\% mais concessões que janeiro) e a tendência (+0,24\% ao mês) são consistentes com a decomposição da Figura~\ref{fig:3}.
+
+\subsection{Trade-off viés-variância e escolha do modelo}
+
+Os critérios dentro da amostra e fora da amostra discordam, e essa discordância é o resultado mais instrutivo do trabalho. O M2 tem o menor AIC e o menor RMSE na validação cruzada, e o melhor ajuste no treino, mas é pior que M1 e M3 no holdout, e o seu gap entre treino e teste é mais que o dobro. Isso é coerente com variância maior de uma especificação com mais parâmetros e preditoras correlacionadas entre si: o modelo mais flexível acompanha melhor os dados de treino, mas generaliza pior. O M4 mostra o mesmo padrão de forma mais forte: seu AIC é melhor que o do M1, mas é o pior previsor fora da amostra.
+
+Na prática, a conclusão é diferente conforme o objetivo. Para \textbf{interpretar} o efeito por tipo de tomador (PJ, livres PF, livres PJ), o M2 é a especificação adequada. Para \textbf{prever}, o M1 (ou o M3, equivalente) é preferível. Deve-se ainda notar que o holdout é uma única janela de 24 meses e que a diferença entre o M1 e o M2 em RMSE de teste (R\$ 27,3 bilhões contra R\$ 28,8 bilhões, cerca de 5\%) é modesta; não foi aplicado nenhum teste formal de acurácia preditiva.
+
+\subsection{Gama versus Normal sobre log(Y)}
+
+M1 (Gama) e M3 (Normal sobre log) tiveram desempenho praticamente igual, tanto no treino (RMSE 23.927 e 23.899) quanto no holdout (27.289 e 27.592). Uma explicação plausível, \textbf{não testada diretamente}, é que, com erro relativo pequeno (\(\hat\phi\) = 0,004, ou seja, CV condicional de cerca de 6\%), as distribuições Gama e lognormal ficam muito parecidas. Assim, neste conjunto de dados, o MLG Gama \textbf{não trouxe ganho preditivo} sobre o benchmark log-linear. Sua vantagem aqui é de outra natureza: o efeito é interpretado diretamente sobre a média de Y, sem retransformação. Esse empate não permite concluir que a escolha da família é irrelevante em geral.
+
+\subsection{Comparação com a literatura e limitações}
+
+\citet{linardi2008} e \citet{oreiro2006} estudam os determinantes da inadimplência e do spread, ou seja, o sentido oposto ao deste trabalho, de modo que não há comparação direta de magnitudes. O resultado aqui é consistente, em sinal, com a ligação entre risco de crédito e oferta de crédito que esses trabalhos pressupõem, mas esta análise não separa oferta de demanda de crédito.
+
+Limitações:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Autocorrelação residual de curto prazo} (ACF \ensuremath{\approx} 0,5 nos lags 1 a 3): os erros-padrão, p-valores e IC são provavelmente otimistas. Extensões naturais são incluir a concessão do mês anterior, usar erros com estrutura ARMA ou erros-padrão robustos à autocorrelação.
+\item
+  \textbf{Tendência linear:} a série acelera depois de 2020, e uma tendência linear pode ser insuficiente (um termo quadrático é uma extensão simples).
+\item
+  \textbf{Pontos influentes} concentrados em 2020--2021 (pandemia) e em janeiros; não foram removidos nem modelados à parte.
+\item
+  \textbf{Vazamento leve na escolha do M4:} a defasagem de 6 meses foi escolhida olhando as correlações na amostra completa, inclusive nos meses do holdout. O M4 foi o pior previsor, então isso não favoreceu o resultado, mas o procedimento não é estritamente fora da amostra.
+\item
+  \textbf{Validação:} o holdout é uma única janela de 24 meses (jul/2024 a jun/2026), e a validação cruzada tem poucas dobras, com uma delas dominando a média. O M4 não passou pela validação cruzada.
+\item
+  \textbf{Dados agregados:} séries nacionais agregadas, sem informação por banco, por modalidade de crédito ou por região, e sem covariáveis macroeconômicas (juros, atividade, câmbio).
+\end{enumerate}

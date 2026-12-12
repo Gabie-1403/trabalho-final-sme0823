@@ -1,0 +1,89 @@
+\subsection{Fonte e preparação dos dados}
+
+Os dados vêm do Sistema Gerenciador de Séries Temporais (SGS) do Banco Central do Brasil \citep{bcb_sgs}, acessado pela API pública (\texttt{https://api.bcb.gov.br/dados/serie/bcdata.sgs.\{codigo\}/dados}), disponibilizada no Portal de Dados Abertos do BCB sob licença de dados abertos do governo federal, sem necessidade de autenticação. Cada série foi baixada em janelas de até 9 anos (limite da API), com novas tentativas em caso de erro, e as séries foram unidas por data (todas mensais, indexadas pelo primeiro dia do mês). A amostra cobre março/2011 (primeira observação da série de inadimplência total) a junho/2026, com \textbf{184 observações mensais e nenhum valor faltante} ou mês ausente no índice. O código de coleta e preparação está em \texttt{scripts/01\_coleta.py} e no notebook \texttt{trabalho\_final\_sme0823.ipynb}.
+
+\subsection{Variável resposta e preditoras}
+
+A unidade de análise é o mês-observação do SFN. A resposta (Y) é o volume de \textbf{concessões de crédito total} (série 20631, R\$ milhões), uma variável de fluxo. Optou-se pelo fluxo em vez do estoque (saldo da carteira) porque o fluxo mensal reage de forma mais direta à inadimplência observada, enquanto o saldo acumulado é dominado por uma tendência de longo prazo que dilui esse efeito. O saldo é mantido como variável de controle.
+
+\begin{table}[H]
+\centering
+\vspace{0.3cm}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.110\textwidth}|>{\raggedright\arraybackslash}p{0.215\textwidth}|>{\raggedright\arraybackslash}p{0.334\textwidth}|>{\raggedright\arraybackslash}p{0.139\textwidth}|>{\raggedright\arraybackslash}p{0.132\textwidth}|}
+\hline
+\textbf{Código SGS} & \textbf{Nome no código} & \textbf{Série} & \textbf{Papel} & \textbf{Unidade} \\
+\hline
+20631 & \texttt{concessoes\_total} & Concessões de crédito, total (SFN) & Resposta (Y) & R\$ milhões \\
+\hline
+21082 & \texttt{inadimp\_total} & Inadimplência da carteira, total (SFN) & Preditora (X1) & \% da carteira \\
+\hline
+21083 & \texttt{inadimp\_pj} & Inadimplência da carteira, pessoas jurídicas & Preditora (X2) & \% da carteira \\
+\hline
+21112 & \texttt{inadimp\_livres\_pf} & Inadimplência, recursos livres, pessoas físicas & Preditora (X3) & \% da carteira \\
+\hline
+21113 & \texttt{inadimp\_livres\_pj} & Inadimplência, recursos livres, pessoas jurídicas & Preditora (X4) & \% da carteira \\
+\hline
+20539 & \texttt{saldo\_carteira\_total} & Saldo da carteira de crédito, total (SFN) & Controle (X5) & R\$ milhões \\
+\hline
+\end{tabular}
+\caption{Dicionário de variáveis.}
+\label{tab:1}
+\end{table}
+
+A série 21084 (inadimplência de pessoas físicas, \texttt{inadimp\_pf}) também foi baixada, como checagem, mas \textbf{não foi usada nos modelos}.
+
+\subsection{Formulação do MLG}
+
+\textbf{Componente aleatório.} Dado o vetor de covariáveis do mês \(t\), a concessão \(Y_t\) segue uma distribuição Gama com média \(\mu_t\) e parâmetro de dispersão \(\phi\), de modo que \(\mathrm{Var}(Y_t) = \phi\,\mu_t^2\), isto é, o coeficiente de variação é constante. Isso é compatível com a EDA: \(Y\) é positiva, assimétrica à direita e com CV de cerca de 40\%.
+
+\textbf{Componente sistemático.} O preditor linear é \[\eta_t = \beta_0 + \beta_1\, t + \sum_{m=2}^{12} \gamma_m\,\mathbf{1}[\text{mês}_t = m] + \boldsymbol{\beta}^\top \mathbf{X}_t + \beta_c\,\text{saldo}_t,\] em que \(t\) é um índice temporal (tendência linear), \(\gamma_m\) são efeitos de mês em relação a janeiro, \(\mathbf{X}_t\) reúne as taxas de inadimplência e \(\text{saldo}_t\) é o saldo da carteira em R\$ trilhões.
+
+\textbf{Função de ligação.} Log, \(\eta_t = \log(\mu_t)\). Cada coeficiente tem interpretação multiplicativa: um aumento de uma unidade em \(X_j\), com as demais covariáveis fixas, multiplica a média de \(Y\) por \(\exp(\beta_j)\), ou seja, varia-a em \(100\,(\exp(\beta_j)-1)\%\).
+
+\textbf{Modelo de referência.} Regressão Normal (mínimos quadrados) sobre \(\log(Y_t)\), com a mesma estrutura de covariáveis do modelo agregado. As previsões voltam à escala de \(Y\) com a correção de viés lognormal, \(\exp(\hat{\mu}_t + \hat{\sigma}^2/2)\).
+
+A tendência foi incluída porque Y não é estacionária (Seção 3.1). As dummies de mês foram incluídas após o diagnóstico da primeira rodada (Seção 3.6).
+
+\subsection{Modelos candidatos}
+
+\begin{table}[H]
+\centering
+\vspace{0.3cm}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.091\textwidth}|>{\raggedright\arraybackslash}p{0.203\textwidth}|>{\raggedright\arraybackslash}p{0.336\textwidth}|>{\raggedright\arraybackslash}p{0.299\textwidth}|}
+\hline
+\textbf{Modelo} & \textbf{Família / ligação} & \textbf{Inadimplência na especificação} & \textbf{Papel} \\
+\hline
+M1 & Gama / log & total (agregada) & modelo base \\
+\hline
+M2 & Gama / log & PJ, livres PF e livres PJ (desagregada) & comparação agregada × desagregada \\
+\hline
+M3 & Normal sobre log(Y) & total (agregada), como M1 & referência (benchmark) \\
+\hline
+M4 & Gama / log & livres PJ defasada em 6 meses & sensibilidade com defasagem \\
+\hline
+\end{tabular}
+\caption{Modelos candidatos (todos incluem tendência, dummies de mês e saldo).}
+\label{tab:2}
+\end{table}
+
+\subsection{Estimação, seleção e validação}
+
+Os modelos foram estimados por máxima verossimilhança (\texttt{statsmodels}, Python) apenas no \textbf{conjunto de treino}, os primeiros 160 meses (março/2011 a junho/2024). Os \textbf{últimos 24 meses} (julho/2024 a junho/2026) formam o \textbf{conjunto de teste (holdout)}, reservado e não usado na seleção. Por ser série temporal, a separação respeita a ordem cronológica.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{AIC e BIC} comparam M1, M2 e M4, que têm a mesma resposta (Gama sobre Y). Como M4 perde 6 observações pela defasagem, os três foram reajustados na mesma amostra de 154 meses para esta comparação. O AIC do M3 não é comparável aos demais, porque sua verossimilhança está na escala de log(Y).
+\item
+  \textbf{Validação cruzada temporal} (\texttt{TimeSeriesSplit}, 5 dobras, janela expansiva, treino inicial de 30 meses e blocos de validação de 26 meses) dentro do treino, para M1, M2 e M3, com o RMSE na escala original de Y.
+\item
+  \textbf{Diagnóstico} do modelo selecionado na validação cruzada: resíduos de deviance e de Pearson, QQ-plot, função de autocorrelação (ACF) dos resíduos, dispersão estimada (\(\hat\phi\) = soma dos quadrados dos resíduos de Pearson dividida pelos graus de liberdade), alavancagem (limite \(2p/n\)) e distância de Cook (limite \(4/n\)).
+\item
+  \textbf{Avaliação preditiva} no holdout: RMSE, MAE e erro percentual absoluto médio, na escala original de Y (R\$ milhões), e a comparação com o RMSE de treino para discutir o trade-off viés-variância.
+\end{itemize}
+
+\subsection{Software}
+
+Python 3 com \texttt{pandas}, \texttt{numpy}, \texttt{scipy}, \texttt{statsmodels} \citep{seabold2010}, \texttt{scikit-learn}, \texttt{matplotlib}, \texttt{seaborn} e \texttt{requests}. Código e instruções de reprodução estão no Apêndice A e no \texttt{README.md} do repositório.

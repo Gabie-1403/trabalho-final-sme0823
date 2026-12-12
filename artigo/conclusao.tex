@@ -1,0 +1,11 @@
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Resposta à pergunta de pesquisa.} Há associação negativa entre a inadimplência de pessoas jurídicas e o volume mensal de concessões de crédito do SFN: cerca de \ensuremath{-}10\% nas concessões médias por ponto percentual (IC 95\%: \ensuremath{-}12,0\% a \ensuremath{-}7,9\%), controlando tendência, sazonalidade, as demais taxas e o saldo da carteira. A associação não deve ser lida como causal.
+\item
+  \textbf{Modelagem.} O MLG Gama com ligação log descreve bem os dados (resíduos sem padrão de ajuste e QQ-plot adequado, \(\hat\phi\) = 0,004). A sazonalidade mensal foi decisiva: reduziu o erro de teste em cerca de 30\%.
+\item
+  \textbf{Seleção e previsão.} A especificação desagregada (M2) vence na seleção dentro da amostra (AIC e validação cruzada) e é a adequada para interpretação, mas não generaliza: fora da amostra, os modelos agregados M1 (Gama) e M3 (Normal sobre log) empatam como melhores previsores, com erro percentual médio de 3,5\%. O MLG Gama não superou o benchmark log-linear em previsão.
+\item
+  \textbf{Limitações e próximos passos.} Há autocorrelação residual de curto prazo, de modo que a incerteza das estimativas está subestimada. Os próximos passos naturais são incluir a concessão defasada ou erros ARMA, testar tendência não linear e avaliar a acurácia preditiva com mais de uma janela de teste.
+\end{itemize}
