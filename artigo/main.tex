@@ -1,1 +1,114 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{titlesec} % Para ajustes finos de títulos
+\usepackage{tocloft}  % Para ajustes de sumário
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{amssymb}
+\usepackage{xurl}
 
+
+
+\geometry{top=2cm, bottom=2cm, left=3cm, right=3cm}
+\setstretch{1.15}
+
+\renewcommand{\contentsname}{Sumário} % Redefine o título do sumário
+
+\renewcommand{\refname}{Bibliografia}
+
+
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\newcommand{\apendice}[1]{\section*{#1}\addcontentsline{toc}{section}{#1}}
+
+\begin{document}
+
+% Capa
+\begin{titlepage}
+    \begin{center}
+
+        % Imagem no topo da capa
+        \includegraphics[width=0.2\textwidth]{imagens/usp-logo.png} % Logo da USP
+        
+        {\Large \textbf{{UNIVERSIDADE DE SÃO PAULO}}  \\}
+        
+        {\large {Instituto de Ciências Matemáticas e de Computação}  \\
+        }
+
+        \vspace{3cm}
+
+        {\large \textbf{Trabalho Final --- SME0823\\Modelos de Regress\~ao e Aprendizado Supervisionado II\\\vspace{3cm}}}
+
+        {\Large \textbf{Modelagem do Volume de Crédito em Função da Inadimplência no Sistema Financeiro Nacional: um Modelo Linear Generalizado Gama com dados do Banco Central do Brasil}} \\ % Título centralizado
+        \vspace{3cm}
+
+        \begin{flushleft}
+        {\large \textbf{Docente: }Vicente G. Cancho} \\
+        \vspace{0.3cm}
+
+        {\large \textbf{Aluna: }Gabriele De Carlos Lopes Fernandes\quad \textbf{N° USP: } 16311066} \\
+        \vspace{0.3cm}
+
+        \end{flushleft}
+        
+        {\large \textbf{São Carlos}} \\
+        {\large \textbf{2026}} \\
+        \vfill
+
+         
+    \end{center}
+\end{titlepage}
+
+% Resumo
+\newpage
+\vspace*{1cm}
+\section*{Resumo}
+\input{textos/resumo}
+\vspace{0.5cm}
+
+\noindent\textbf{Palavras-chave:} Modelos Lineares Generalizados; distribuição Gama; inadimplência; crédito; validação cruzada temporal.
+
+% Sumário
+\newpage
+\tableofcontents
+\newpage
+% Redefinir numeração das seções para começar em 1
+\setcounter{section}{0}
+
+
+%SEÇÕES
+
+\section{Introdução}\label{sec:introducao}
+\input{textos/introdução}
+
+\section{Material e Métodos}\label{sec:metodologia}
+\input{textos/metodologia}
+
+\section{Resultados}\label{sec:resultados}
+\input{textos/resultados}
+
+\section{Discussão}\label{sec:discussao}
+\input{textos/discussao}
+
+\section{Conclusões}\label{sec:conclusao}
+\input{textos/conclusao}
+
+\newpage
+\addcontentsline{toc}{section}{Bibliografia}
+\bibliographystyle{chicago}
+\bibliography{minhas_referencias}
+
+\newpage
+\input{textos/apendices}
+
+\end{document}
